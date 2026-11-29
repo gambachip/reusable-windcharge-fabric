@@ -1,15 +1,26 @@
-package com.example;
+package com.example.mixin;
 
-import net.fabricmc.api.ModInitializer;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.WindChargeItem;
+import net.minecraft.util.Hand;
+import net.minecraft.util.TypedActionResult;
+import net.minecraft.world.World;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-public class ReusableWindChargesMod implements ModInitializer {
-    public static final String MOD_ID = "reusable_wind_charges";
-    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+@Mixin(WindChargeItem.class)
+public class WindChargeItemMixin {
 
-    @Override
-    public void onInitialize() {
-        LOGGER.info("Reusable Wind Charges initialized!");
+    @Inject(method = "use", at = @At("RETURN"))
+    private void makeReusable(World world, PlayerEntity user, Hand hand, CallbackInfoReturnable<TypedActionResult<ItemStack>> cir) {
+        if (cir.getReturnValue().getResult().isAccepted()) {
+            ItemStack stack = user.getStackInHand(hand);
+            if (!user.getAbilities().creativeMode) {
+                stack.increment(1);
+            }
+        }
     }
 }
