@@ -16,10 +16,10 @@ public class WindChargeItemMixin {
 
     @Inject(method = "use", at = @At("RETURN"))
     private void makeReusable(World world, PlayerEntity user, Hand hand, CallbackInfoReturnable<TypedActionResult<ItemStack>> cir) {
-        if (cir.getReturnValue().getResult().isAccepted()) {
-            ItemStack stack = user.getStackInHand(hand);
+        TypedActionResult<ItemStack> result = cir.getReturnValue();
+        if (result != null && result.getValue() != null) {
             if (!user.getAbilities().creativeMode) {
-                stack.setCount(stack.getCount() + 1);
+                result.getValue().increment(1);
             }
         }
     }
